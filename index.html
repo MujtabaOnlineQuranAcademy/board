@@ -94,3 +94,32 @@ textarea{height:85px}
 
 <div id="deedBox" class="panel">
 <h2>🤲 آج کے اچھے کام</h2
+<script>
+let tool='pen',drawing=false,sx=0,sy=0,pdf=null,page=1,starCount=0,scale=1;
+const wrap=document.getElementById('wrap'),draw=document.getElementById('draw'),ctx=draw.getContext('2d'),file=document.getElementById('file');
+function resize(){draw.width=wrap.scrollWidth;draw.height=Math.max(wrap.scrollHeight,520)}
+onload=resize;onresize=resize;
+function pos(e){let r=draw.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+draw.onpointerdown=e=>{drawing=true;let p=pos(e);sx=p.x;sy=p.y;ctx.beginPath();ctx.moveTo(p.x,p.y)};
+draw.onpointermove=e=>{if(!drawing)return;let p=pos(e);if(tool=='pen'){ctx.strokeStyle=color.value;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()}if(tool=='eraser')ctx.clearRect(p.x-16,p.y-16,32,32)};
+draw.onpointerup=e=>{drawing=false;let p=pos(e);if(tool=='arrow'){ctx.strokeStyle=color.value;ctx.fillStyle=color.value;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.fill();beep()}if(tool=='hide'){ctx.fillStyle='#0b7a55';ctx.fillRect(Math.min(sx,p.x),Math.min(sy,p.y),Math.abs(p.x-sx),Math.abs(p.y-sy));say('بتاؤ، یہاں کیا تھا؟');speak('What was here?')}};
+function clearDraw(){ctx.clearRect(0,0,draw.width,draw.height)}
+function say(t){msg.innerText=t}
+function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}
+function beep(){let a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);o.start();o.stop(a.currentTime+.4)}
+function praise(t){say(t+' ⭐');speak(t);for(let i=0;i<6;i++)setTimeout(beep,i*130);confettiRain()}
+function show(id){document.querySelectorAll('.panel').forEach(x=>x.style.display='none');document.getElementById(id).style.display='block';scrollTo(0,document.body.scrollHeight)}
+function spin(){let n=names.value.trim().split('\n').filter(Boolean),w=document.getElementById('wheel');w.style.transform='rotate('+(900+Math.random()*900)+'deg)';setTimeout(()=>{let name=n[Math.floor(Math.random()*n.length)];w.innerText=name;say('اب باری ہے: '+name);speak('Now it is your turn')},3000)}
+function addStar(s){starCount++;stars.innerText+=s;praise('Masha Allah')}
+function deed(b){b.innerText='ما شاء اللہ ✅';addStar('⭐')}
+function result(){let name=student.value||'آج کا اسٹار';say('🏆 '+name+' : '+starCount+' اسٹار');praise('Excellent');show('starBox')}
+function shareResult(){let name=student.value||'Student';open('https://wa.me/?text='+encodeURIComponent('Assalamu Alaikum! '+name+' got '+starCount+' stars today at Mujtaba Online Quran Academy. Masha Allah!'))}
+function zoom(z){scale*=z;lesson.style.width=(scale*100)+'%';pdfCanvas.style.width=(scale*100)+'%';setTimeout(resize,200)}
+async function renderPDF(){let p=await pdf.getPage(page),v=p.getViewport({scale:1.7}),c=pdfCanvas;c.width=v.width;c.height=v.height;c.style.display='block';await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;resize();say('صفحہ '+page+' / '+pdf.numPages)}
+function nextPage(){if(pdf&&page<pdf.numPages){page++;clearDraw();renderPDF()}}
+function prevPage(){if(pdf&&page>1){page--;clearDraw();renderPDF()}}
+file.onchange=async e=>{let f=e.target.files[0];if(!f)return;clearDraw();scale=1;if(f.type=='application/pdf'){lesson.style.display='none';pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdf=await pdfjsLib.getDocument(URL.createObjectURL(f)).promise;page=1;renderPDF()}else{pdfCanvas.style.display='none';lesson.src=URL.createObjectURL(f);lesson.style.display='block';lesson.onload=resize;say('سبق کھل گیا');speak('Bismillah, start reading')}};
+function confettiRain(){let c=confetti,x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let p=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20,s:5+Math.random()*7,v:2+Math.random()*4,col:['red','gold','green','blue','pink'][Math.floor(Math.random()*5)]}));let t=0,id=setInterval(()=>{x.clearRect(0,0,c.width,c.height);p.forEach(o=>{o.y+=o.v;x.fillStyle=o.col;x.fillRect(o.x,o.y,o.s,o.s)});if(++t>90){clearInterval(id);x.clearRect(0,0,c.width,c.height)}},30)}
+</script>
+</body>
+</html>
