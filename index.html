@@ -158,3 +158,12 @@ function prevPage(){say('پچھلا صفحہ')}
 var fileInput=document.getElementById('file');
 fileInput.onchange=function(e){var f=e.target.files[0];if(!f)return;var img=document.getElementById('lesson');img.src=URL.createObjectURL(f);img.style.display='block';img.style.width='100%';say('سبق کھل گیا');speak('Bismillah, start reading')};
 </script>
+<script>
+var w=document.getElementById('wrap');
+var img=document.getElementById('lesson');
+var d=document.getElementById('draw');
+w.style.position='relative';
+img.style.position='relative';img.style.zIndex='1';
+d.style.position='absolute';d.style.top='0';d.style.left='0';
+d.style.zIndex='2';d.style.background='transparent';
+</script>
