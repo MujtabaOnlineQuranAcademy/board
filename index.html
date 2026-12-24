@@ -127,3 +127,17 @@ function confettiRain(){let c=confetti,x=c.getContext('2d');c.width=innerWidth;c
 document.getElementById('confetti').style.pointerEvents='none';
 document.getElementById('draw').style.touchAction='none';
 </script>
+<script>
+function say(t){document.getElementById('msg').innerText=t}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u)}catch(e){}}
+function beep(){try{var a=new(window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+0.3)}catch(e){}}
+function praise(t){say(t+' ⭐');speak(t);beep();setTimeout(beep,200);setTimeout(beep,400)}
+function show(id){var p=document.querySelectorAll('.panel');for(var i=0;i<p.length;i++)p[i].style.display='none';document.getElementById(id).style.display='block'}
+var starCount=0;
+function addStar(s){starCount++;document.getElementById('stars').innerText+=s;praise('Masha Allah')}
+function deed(b){b.innerText='ما شاء اللہ ✅';addStar('⭐')}
+function spin(){var n=document.getElementById('names').value.trim().split('\n').filter(Boolean);var name=n[Math.floor(Math.random()*n.length)];document.getElementById('wheel').innerText=name;say('اب باری ہے: '+name);speak('Now it is your turn')}
+function result(){var name=document.getElementById('student').value||'آج کا اسٹار';say('🏆 '+name+' : '+starCount+' اسٹار');praise('Excellent');show('starBox')}
+function shareResult(){var name=document.getElementById('student').value||'Student';window.open('https://wa.me/?text='+encodeURIComponent('Assalamu Alaikum! '+name+' got '+starCount+' stars today. Masha Allah!'))}
+function clearDraw(){var d=document.getElementById('draw');d.getContext('2d').clearRect(0,0,d.width,d.height)}
+</script>
