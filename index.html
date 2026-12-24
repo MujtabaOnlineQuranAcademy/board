@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mujtaba Online Quran Academy - Board</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#e8ecf7;display:flex;height:100vh}
+aside{width:230px;background:#071f52;color:#fff;text-align:center;padding:10px;flex-shrink:0}
+aside img{width:100%;border-radius:12px;border:3px solid #d4af37}
+aside h2{font-size:19px;color:#f5d76e;margin:10px 0 4px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:#0a2a6b;color:#fff;text-align:center;padding:9px;font-size:21px;font-weight:bold;border-bottom:3px solid #d4af37}
+.bar,#praise{display:flex;flex-wrap:wrap;gap:6px;padding:7px;background:#fff;align-items:center}
+#praise{background:#fff6d6}
+button{padding:8px 10px;border:1px solid #bbb;border-radius:8px;background:#fff;cursor:pointer;font-size:15px}
+button.on{background:#0a2a6b;color:#fff}
+input[type=color]{width:42px;height:38px;border:0;background:none}
+#wrap{position:relative;flex:1;background:#fff;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0}
+.sticker{position:absolute;font-size:32px;font-weight:bold;color:#0a2a6b;background:#fff6d6;border:2px solid #d4af37;border-radius:14px;padding:6px 14px;cursor:move;user-select:none}
+@media(max-width:700px){aside{width:115px;padding:5px}aside h2{font-size:13px}header{font-size:16px}}
+</style>
+</head>
+<body>
+<aside>
+<img src="logo.jpg" alt="Mujtaba Online Quran Academy">
+<h2>Mujtaba Online Quran Academy</h2>
+<div>Learn Quran Online<br>with Tajweed</div>
+</aside>
+<main>
+<header>🕌 Mujtaba Online Quran Academy</header>
+<div class="bar">
+<button data-t="pen" class="on">✏️ قلم</button>
+<button data-t="eraser">🧽 مٹائیں</button>
+<button data-t="line">📏 لکیر</button>
+<button data-t="rect">⬜ خانہ</button>
+<button data-t="circle">⭕ دائرہ</button>
+<button data-t="text">🔤 لکھیں</button>
+<input type="color" id="color" value="#0a2a6b">
+<input type="range" id="size" min="1" max="30" value="4">
+<button onclick="undo()">↩️ پیچھے</button>
+<button onclick="redo()">↪️ آگے</button>
+<button onclick="clearAll()">🗑️ سب مٹائیں</button>
+<button onclick="document.getElementById('file').click()">📖 سبق کھولیں</button>
+<input type="file" id="file" accept="image/*,.pdf" hidden>
+<button onclick="save()">💾 محفوظ کریں</button>
+</div>
+<div id="praise"><b>Praise Bar:</b></div>
+<div id="wrap"><canvas id="bg"></canvas><canvas id="cv"></canvas></div>
+</main>
+<script>
+const wrap=document.getElementById('wrap'),cv=document.getElementById('cv'),bg=document.getElementById('bg');
+const x=cv.getContext('2d'),bx=bg.getContext('2d');
+let tool='pen',down=false,sx=0,sy=0,snap=null,hist=[],fut=[];
+function resize(){let r=wrap.getBoundingClientRect();[cv,bg].forEach(c=>{c.width=r.width;c.height=r.height})}
+resize();addEventListener('resize',resize);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('[data-t]').forEach(e=>e.classList.remove('on'));b.classList.add('on')});
+function pos(e){let r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.onpointerdown=e=>{let[a,b]=pos(e);sx=a;sy=b;down=true;snap=cv.toDataURL();
+ if(tool=='text'){let t=prompt('کیا لکھنا ہے؟');if(t){hist.push(snap);x.fillStyle=color.value;x.font='bold 32px Arial';x.fillText(t,a,b)}down=false}};
+cv.onpointermove=e=>{if(!down)return;let[a,b]=pos(e);
+ x.strokeStyle=color.value;x.lineWidth=size.value;x.lineCap='round';
+ if(tool=='pen'||tool=='eraser'){x.globalCompositeOperation=tool=='eraser'?'destination-out':'source-over';x.beginPath();x.moveTo(sx,sy);x.lineTo(a,b);x.stroke();sx=a;sy=b}
+ else{let i=new Image();i.onload=()=>{x.clearRect(0,0,cv.width,cv.height);x.drawImage(i,0,0);x.beginPath();
+  if(tool=='line'){x.moveTo(sx,sy);x.lineTo(a,b)}
+  if(tool=='rect')x.rect(sx,sy,a-sx,b-sy);
+  if(tool=='circle')x.arc(sx,sy,Math.hypot(a-sx,b-sy),0,7);
+  x.stroke()};i.src=snap}};
+cv.onpointerup=()=>{if(down&&tool!='text'){hist.push(snap);fut=[]}down=false;x.globalCompositeOperation='source-over'};
+function restore(s){let i=new Image();i.onload=()=>{x.clearRect(0,0,cv.width,cv.height);x.drawImage(i,0,0)};i.src=s}
+function undo(){if(hist.length){fut.push(cv.toDataURL());restore(hist.pop())}}
+function redo(){if(fut.length){hist.push(cv.toDataURL());restore(fut.pop())}}
+function clearAll(){if(confirm('سب مٹا دیں؟')){hist.push(cv.toDataURL());x.clearRect(0,0,cv.width,cv.height);bx.clearRect(0,0,bg.width,bg.height);document.querySelectorAll('.sticker').forEach(e=>e.remove())}}
+function save(){let c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;let g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bg,0,0);g.drawImage(cv,0,0);let a=document.createElement('a');a.download='board.png';a.href=c.toDataURL();a.click()}
+['ما شاء اللہ ⭐','احسنت 👏','بارک اللہ فیک 🌹','ممتاز 🏆','جید جداً 👍'].forEach(t=>{
+ let b=document.createElement('button');b.textContent=t;b.onclick=()=>{let s=document.createElement('div');s.className='sticker';s.textContent=t;s.style.left='35%';s.style.top='40%';wrap.appendChild(s);
+  s.onpointerdown=e=>{let ox=e.clientX-s.offsetLeft,oy=e.clientY-s.offsetTop;let m=ev=>{s.style.left=ev.clientX-ox+'px';s.style.top=ev.clientY-oy+'px'};addEventListener('pointermove',m);addEventListener('pointerup',()=>removeEventListener('pointermove',m),{once:true})};
+  s.ondblclick=()=>s.remove()};praise.appendChild(b)});
+file.onchange=async e=>{let f=e.target.files[0];if(!f)return;
+ if(f.type.startsWith('image')){let i=new Image();i.onload=()=>{bx.clearRect(0,0,bg.width,bg.height);let s=Math.min(bg.width/i.width,bg.height/i.height);bx.drawImage(i,(bg.width-i.width*s)/2,(bg.height-i.height*s)/2,i.width*s,i.height*s)};i.src=URL.createObjectURL(f)}
+ else{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  let pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let p=await pdf.getPage(1);
+  let v=p.getViewport({scale:Math.min(bg.width/p.getViewport({scale:1}).width,bg.height/p.getViewport({scale:1}).height)});
+  let c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+  bx.clearRect(0,0,bg.width,bg.height);bx.drawImage(c,(bg.width-v.width)/2,(bg.height-v.height)/2)}};
+</script>
+</body>
+</html>
