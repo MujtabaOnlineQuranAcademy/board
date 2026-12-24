@@ -174,3 +174,32 @@ inp.style.cssText='display:block;width:92%;margin:10px auto;padding:18px;backgro
 document.body.insertBefore(inp,document.body.firstChild);
 inp.onchange=function(e){var f=e.target.files[0];if(!f)return;var img=document.getElementById('lesson');img.src=URL.createObjectURL(f);img.style.display='block';img.style.width='100%';say('سبق کھل گیا');speak('Bismillah, start reading')};
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+inp.accept='image/*,.pdf,application/pdf';
+var pdfDoc=null,pageNum=1;
+async function renderPage(){
+var p=await pdfDoc.getPage(pageNum);
+var v=p.getViewport({scale:1.8});
+var c=document.getElementById('pdfCanvas');
+c.width=v.width;c.height=v.height;
+c.style.display='block';c.style.width='100%';
+await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+say('صفحہ '+pageNum+' / '+pdfDoc.numPages);
+}
+function nextPage(){if(pdfDoc&&pageNum<pdfDoc.numPages){pageNum++;clearDraw();renderPage()}}
+function prevPage(){if(pdfDoc&&pageNum>1){pageNum--;clearDraw();renderPage()}}
+inp.onchange=async function(e){
+var f=e.target.files[0];if(!f)return;
+if(f.type=='application/pdf'||f.name.endsWith('.pdf')){
+document.getElementById('lesson').style.display='none';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfDoc=await pdfjsLib.getDocument(URL.createObjectURL(f)).promise;
+pageNum=1;renderPage();speak('Bismillah, start reading');
+}else{
+document.getElementById('pdfCanvas').style.display='none';
+var img=document.getElementById('lesson');
+img.src=URL.createObjectURL(f);img.style.display='block';img.style.width='100%';
+say('سبق کھل گیا');speak('Bismillah, start reading');
+}};
+</script>
