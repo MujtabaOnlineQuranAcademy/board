@@ -141,3 +141,20 @@ function result(){var name=document.getElementById('student').value||'آج کا 
 function shareResult(){var name=document.getElementById('student').value||'Student';window.open('https://wa.me/?text='+encodeURIComponent('Assalamu Alaikum! '+name+' got '+starCount+' stars today. Masha Allah!'))}
 function clearDraw(){var d=document.getElementById('draw');d.getContext('2d').clearRect(0,0,d.width,d.height)}
 </script>
+<script>
+var tool='pen',drawing=false,sx=0,sy=0,scale=1;
+var draw=document.getElementById('draw');
+var ctx=draw.getContext('2d');
+draw.width=900;draw.height=650;
+draw.style.width='100%';draw.style.height='520px';
+draw.style.touchAction='none';draw.style.background='white';
+function pos(e){var r=draw.getBoundingClientRect();return{x:(e.clientX-r.left)*draw.width/r.width,y:(e.clientY-r.top)*draw.height/r.height}}
+draw.onpointerdown=function(e){drawing=true;var p=pos(e);sx=p.x;sy=p.y;ctx.beginPath();ctx.moveTo(p.x,p.y)};
+draw.onpointermove=function(e){if(!drawing)return;var p=pos(e);if(tool=='pen'){ctx.strokeStyle=document.getElementById('color').value;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()}if(tool=='eraser')ctx.clearRect(p.x-20,p.y-20,40,40)};
+draw.onpointerup=function(e){drawing=false;var p=pos(e);if(tool=='arrow'){ctx.strokeStyle=document.getElementById('color').value;ctx.fillStyle=document.getElementById('color').value;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,14,0,7);ctx.fill();beep()}if(tool=='hide'){ctx.fillStyle='#0b7a55';ctx.fillRect(Math.min(sx,p.x),Math.min(sy,p.y),Math.abs(p.x-sx),Math.abs(p.y-sy));say('بتاؤ، یہاں کیا تھا؟');speak('What was here?')}};
+function zoom(z){scale=scale*z;document.getElementById('lesson').style.width=(scale*100)+'%'}
+function nextPage(){say('اگلا صفحہ')}
+function prevPage(){say('پچھلا صفحہ')}
+var fileInput=document.getElementById('file');
+fileInput.onchange=function(e){var f=e.target.files[0];if(!f)return;var img=document.getElementById('lesson');img.src=URL.createObjectURL(f);img.style.display='block';img.style.width='100%';say('سبق کھل گیا');speak('Bismillah, start reading')};
+</script>
